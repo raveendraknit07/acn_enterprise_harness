@@ -1,9 +1,7 @@
 # Agent Skills
 
-> **This is a local clone of [github.com/addyosmani/agent-skills](https://github.com/addyosmani/agent-skills).** For the original source, issues, and contributions, visit the upstream repository.
+> **This is a local clone of this repo for Agent-skills.** For the original source, issues, and contributions, visit the upstream repository.
 >
-> **Demo:** Watch [Google's 7-Step Vibe Engineering Skill Is Incredible](https://www.youtube.com/watch?v=4bfKyZ7hbsU&t=22s) on YouTube for a walkthrough of these skills in action.
-
 ---
 
 **Production-grade engineering skills for AI coding agents.**
@@ -59,8 +57,8 @@ Skills also activate automatically based on what you're doing — designing an A
 **Local / development:**
 
 ```bash
-git clone https://github.com/addyosmani/agent-skills.git
-claude --plugin-dir /path/to/agent-skills
+git clone this repo (acn_enterprise_harness)
+claude --plugin-dir /path/to/acn_enterprise_harness
 ```
 
 </details>
@@ -80,7 +78,7 @@ Install as native skills for auto-discovery, or add to `GEMINI.md` for persisten
 **Install from the repo:**
 
 ```bash
-gemini skills install https://github.com/addyosmani/agent-skills.git --path skills
+gemini skills install https://github.com/raveendraknit07/acn_enterprise_harness.git --path skills
 ```
 
 **Install from a local clone:**
