@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "_comment": "Single source of truth for the enterprise policy. Read by hooks/policy_guard.py and hooks/audit_log.py. Edit this file, not the scripts.",
+
+  "secret_files": {
+    "basename_patterns": [
+      ".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore",
+      "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*",
+      ".npmrc", ".pypirc", ".netrc", ".git-credentials", ".htpasswd",
+      "credentials", "credentials.json", "service-account*.json", "*.tfstate", "*.tfstate.*",
+      "kubeconfig", "secrets.yml", "secrets.yaml", "secrets.json"
+    ],
+    "allow_basename_patterns": [".env.example", ".env.sample", ".env.template", ".env.dist"],
+    "path_contains": ["/.ssh/", "/.aws/", "/.gnupg/", "/.kube/", "/.azure/", "/secrets/"]
+  },
+
+  "dangerous_commands": [
+    { "id": "recursive-delete", "pattern": "\\brm\\s+(-\\S+\\s+)*(-\\S*r\\S*|--recursive)(\\s|$)", "reason": "Recursive delete (rm -r/-rf) is not allowed. Delete specific files instead." },
+    { "id": "windows-recursive-delete", "pattern": "\\bRemove-Item\\b[^\\n]*-Recurse|\\b(rd|rmdir)\\s+/s\\b|\\bdel\\s+/[sfq]\\b", "reason": "Recursive/forced delete on Windows is not allowed." },
+    { "id": "force-push", "pattern": "\\bgit\\s+push\\b[^;&|\\n]*\\s(--force\\S*|-\\w*f\\w*)(\\s|$)", "reason": "Force push is not allowed. Open a pull request instead." },
+    { "id": "skip-git-hooks", "pattern": "\\bgit\\s+(commit|push|merge|rebase)\\b[^;&|\\n]*(--no-verify|--no-gpg-sign)", "reason": "Bypassing git hooks or commit signing is not allowed." },
+    { "id": "git-clean-force", "pattern": "\\bgit\\s+clean\\b[^;&|\\n]*\\s-\\w*f", "reason": "git clean -f permanently deletes untracked files." },
+    { "id": "pipe-to-shell", "pattern": "\\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\\b[^\\n]*\\|\\s*(sudo\\s+)?(ba|z|da)?sh\\b", "reason": "Piping a download into a shell is not allowed." },
+    { "id": "pipe-to-iex", "pattern": "\\|\\s*(iex|invoke-expression)\\b|\\b(iex|invoke-expression)\\s*\\(\\s*(iwr|irm|invoke-webrequest|invoke-restmethod|new-object\\s+net\\.webclient)", "reason": "Executing downloaded code (iex) is not allowed." },
+    { "id": "chmod-777", "pattern": "\\bchmod\\s+(-\\S+\\s+)*0?777\\b", "reason": "World-writable permissions (777) are not allowed." },
+    { "id": "disk-destroy", "pattern": "\\bmkfs(\\.\\w+)?\\b|\\bdd\\s+if=\\S+\\s+of=/dev/|\\bformat\\s+[a-z]:", "reason": "Disk formatting or raw device writes are not allowed." },
+    { "id": "sql-destructive", "pattern": "\\bdrop\\s+(table|database|schema)\\b|\\btruncate\\s+table\\b", "reason": "Destructive SQL (DROP/TRUNCATE) is not allowed. Use a reviewed migration." },
+    { "id": "infra-destroy", "pattern": "\\b(terraform|tofu|pulumi)\\s+destroy\\b|\\b(terraform|tofu)\\s+apply\\b[^;&|\\n]*-destroy\\b", "reason": "Destroying infrastructure is not allowed from an agent session." },
+    { "id": "fork-bomb", "pattern": ":\\(\\)\\s*\\{", "reason": "Fork bomb pattern." }
+  ],
+
+  "network": {
+    "_comment": "Applies to WebFetch and to curl/wget/Invoke-WebRequest inside Bash. A host matches if it equals an entry or is a subdomain of it.",
+    "allowed_domains": [
+      "github.com", "api.github.com", "raw.githubusercontent.com", "githubusercontent.com",
+      "registry.npmjs.org", "npmjs.com", "pypi.org", "files.pythonhosted.org",
+      "docs.anthropic.com", "docs.claude.com", "developer.mozilla.org",
+      "learn.microsoft.com", "localhost", "127.0.0.1"
+    ],
+    "network_tools": ["curl", "wget", "iwr", "irm", "invoke-webrequest", "invoke-restmethod"]
+  },
+
+  "mcp": {
+    "_comment": "Only these MCP server names may be called (tool names look like mcp__<server>__<tool>). Replace with your approved servers.",
+    "approved_servers": ["github"]
+  },
+
+  "audit": {
+    "log_path": "~/.claude/enterprise-audit/audit.jsonl",
+    "max_field_chars": 500
+  }
+}
